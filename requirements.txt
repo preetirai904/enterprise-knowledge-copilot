@@ -1,0 +1,13 @@
+langgraph>=1.0,<2
+llama-index-core>=0.14,<0.15
+llama-index-vector-stores-qdrant>=0.9
+qdrant-client>=1.15
+fastembed>=0.7
+streamlit>=1.45
+pypdf>=5
+python-docx>=1.1
+pandas>=2.2
+openpyxl>=3.1
+reportlab>=4
+sqlglot>=25
+requests>=2.32
