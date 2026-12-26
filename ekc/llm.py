@@ -3,10 +3,23 @@ from __future__ import annotations
 
 import logging
 import os
+import re
+import time
 
 import requests
 
 log = logging.getLogger(__name__)
+
+
+def _retry_after(res) -> float | None:
+    """Seconds to wait before retrying a 429, if the provider says it is short (at most 8 s)."""
+    hint = res.headers.get("retry-after") or ""
+    match = re.search(r"try again in ([\d.]+)s", res.text) if not hint else None
+    try:
+        seconds = float(hint or (match.group(1) if match else "nan"))
+    except ValueError:
+        return None
+    return seconds if 0 <= seconds <= 8 else None
 
 
 class LLM:
@@ -30,8 +43,13 @@ class LLM:
         if "gpt-oss" in self.model:
             body["reasoning_effort"] = "low"  # short internal reasoning keeps answers fast
         try:
-            res = requests.post(f"{self.base}/chat/completions", headers={"Authorization": f"Bearer {self.key}"},
-                                json=body, timeout=30)
+            for attempt in range(2):
+                res = requests.post(f"{self.base}/chat/completions", headers={"Authorization": f"Bearer {self.key}"},
+                                    json=body, timeout=30)
+                wait = _retry_after(res) if res.status_code == 429 and attempt == 0 else None
+                if wait is None:
+                    break
+                time.sleep(wait)  # free tiers rate-limit per minute; one short retry often succeeds
             if res.status_code >= 400:
                 self.last_error = f"HTTP {res.status_code}: {res.text[:160]}"
                 log.warning("LLM call failed: %s", self.last_error)
