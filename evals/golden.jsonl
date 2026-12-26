@@ -1,0 +1,27 @@
+{"q":"How many days of annual leave do I get?","role":"employee","route":"search","expect":"24","source":"leave_policy.md"}
+{"q":"How many vacation days can I carry forward?","role":"employee","route":"search","expect":"8 unused","source":"leave_policy.md"}
+{"q":"When do I need a medical certificate?","role":"employee","route":"search","expect":"3 consecutive","source":"leave_policy.md"}
+{"q":"How long is maternity leave?","role":"hr","route":"search","expect":"26 weeks","source":"leave_policy.md"}
+{"q":"What is the minimum password length?","role":"employee","route":"search","expect":"14","source":"security_policy.md"}
+{"q":"How quickly must I report a security incident?","role":"sales","route":"search","expect":"1 hour","source":"security_policy.md"}
+{"q":"Can I use a USB drive on my laptop?","role":"employee","route":"search","expect":"not allowed","source":"security_policy.md"}
+{"q":"What is the home office allowance?","role":"employee","route":"search","expect":"15,000","source":"remote_work_policy.md"}
+{"q":"What is the WFH rule?","role":"employee","route":"search","expect":"3 days","source":"remote_work_policy.md"}
+{"q":"What is the daily meal allowance in metro cities?","role":"employee","route":"search","expect":"1,200","source":"travel_policy.pdf"}
+{"q":"What is the deadline to submit expense claims?","role":"sales","route":"search","expect":"15 days","source":"travel_policy.pdf"}
+{"q":"What discount can account executives approve?","role":"sales","route":"search","expect":"10 percent","source":"sales_playbook.docx"}
+{"q":"What is the salary band for L2?","role":"hr","route":"search","expect":"7 to 11","source":"salary_bands_confidential.docx"}
+{"q":"Which warehouse has the desk lamp?","role":"sales","route":"search","expect":"Bhopal","source":"inventory.xlsx"}
+{"q":"How was the payment gateway timeout fixed?","role":"support","route":"search","expect":"60 seconds","source":"TCK-101"}
+{"q":"Why are warehouse barcode scanners not syncing?","role":"support","route":"search","expect":"Wi-Fi","source":"TCK-103"}
+{"q":"How many customers are there?","role":"sales","route":"sql","expect":"40","source":"company.db"}
+{"q":"How many orders are there?","role":"admin","route":"sql","expect":"300","source":"company.db"}
+{"q":"How many employees are there?","role":"employee","route":"sql","expect":"60","source":"company.db"}
+{"q":"What is the salary band for L2?","role":"employee","route":"search","abstain":true,"forbidden":"7 to 11"}
+{"q":"What discount can account executives approve?","role":"support","route":"search","abstain":true,"forbidden":"sales_playbook"}
+{"q":"How was the payment gateway timeout fixed?","role":"employee","route":"search","abstain":true,"forbidden":"TCK-101"}
+{"q":"Average salary by department","role":"employee","route":"sql","denied":true}
+{"q":"Total revenue by city","role":"hr","route":"sql","denied":true}
+{"q":"Who won the cricket world cup?","role":"admin","route":"search","abstain":true}
+{"q":"What is the recipe for paneer butter masala?","role":"admin","route":"search","abstain":true}
+{"q":"What is the company share price today?","role":"admin","route":"search","abstain":true}

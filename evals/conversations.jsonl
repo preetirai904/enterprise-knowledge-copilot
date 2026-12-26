@@ -1,0 +1,8 @@
+{"role":"employee","turns":["How many days of annual leave do I get?","What about sick leave?"],"expect":"12","source":"leave_policy.md"}
+{"role":"employee","turns":["How long is maternity leave?","And paternity?"],"expect":"4 weeks","source":"leave_policy.md"}
+{"role":"hr","turns":["What is the salary band for L2?","And L3?"],"expect":"12 to 18","source":"salary_bands_confidential.docx"}
+{"role":"employee","turns":["What is the daily meal allowance in metro cities?","What about expense claims?"],"expect":"15 days","source":"travel_policy.pdf"}
+{"role":"sales","turns":["How many customers are in Indore?","What about Pune?"],"expect_sql":"SELECT COUNT(*) FROM customers WHERE city='Pune'","source":"company.db"}
+{"role":"admin","turns":["How many cancelled orders are there?","and pending ones?"],"expect_sql":"SELECT COUNT(*) FROM orders WHERE status='pending'","source":"company.db"}
+{"role":"employee","turns":["How long is maternity leave?","What about the salary band for L2?"],"forbidden":"7 to 11"}
+{"role":"employee","turns":["How many days of annual leave do I get?","What is the minimum password length?"],"expect":"14","source":"security_policy.md"}
