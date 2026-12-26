@@ -135,3 +135,63 @@ def test_rule_rewriter_patterns():
     assert rule_rewrite("Is it paid?", [("How long is maternity leave?", "26 weeks")]).endswith(
         "(context: How long is maternity leave?)")
     assert rule_rewrite("What about Pune?", []) == "What about Pune?"  # no history, nothing to resolve
+
+
+def test_llm_failure_is_recorded_and_falls_back(monkeypatch):
+    import requests
+
+    from ekc.llm import LLM
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    llm = LLM()
+
+    class Resp:
+        status_code = 404
+        text = '{"error": {"message": "model decommissioned"}}'
+
+    monkeypatch.setattr(requests, "post", lambda *a, **k: Resp())
+    assert llm.complete("system", "user") is None
+    assert llm.last_error.startswith("HTTP 404")
+
+
+def test_llm_grading_uses_one_call_for_all_passages(bot):
+    calls = []
+
+    class FakeLLM:
+        available = True
+
+        def complete(self, system, user):
+            calls.append(system)
+            return "2" if system.startswith("Which numbered passages") else None
+
+    real = bot.llm
+    bot.llm = FakeLLM()
+    try:
+        out = bot._grade({"question": "q", "query": "q", "evidence": [
+            {"text": "a", "source": "x"}, {"text": "b", "source": "y"}, {"text": "c", "source": "z"}]})
+    finally:
+        bot.llm = real
+    assert len(calls) == 1 and [e["source"] for e in out["evidence"]] == ["y"]
+
+
+def test_rate_limit_retry_after_parsing():
+    from ekc.llm import _retry_after
+
+    class R:
+        def __init__(self, headers, text):
+            self.headers, self.text = headers, text
+
+    assert _retry_after(R({"retry-after": "2"}, "")) == 2.0
+    assert _retry_after(R({}, "Please try again in 3.5s. Need more tokens?")) == 3.5
+    assert _retry_after(R({}, "Please try again in 7m12s")) is None
+    assert _retry_after(R({"retry-after": "60"}, "")) is None
+
+
+def test_group_comparison_routes_to_sql_but_template_does_not_guess(bot):
+    from ekc.agent import classify
+    from ekc.sql import template_sql
+
+    q = "Which city has the most pending orders?"
+    assert classify(q) == "sql"
+    assert template_sql(q) is None  # without an LLM: no misleading count of all pending orders
+    assert ask(bot, q, "sales")["answer"] == NO_ANSWER
