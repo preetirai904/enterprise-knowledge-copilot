@@ -45,7 +45,7 @@ def classify(question: str) -> str:
     q = question.lower().strip()
     if re.match(r"^(please |can you |kindly )?(create|raise|open|file|log)\b.*\b(ticket|issue|complaint)\b", q):
         return "action"
-    analytic = re.search(r"\b(how many|count|total|average|avg|top|sum|highest|number of|list)\b", q)
+    analytic = re.search(r"\b(how many|count|total|average|avg|top|sum|highest|lowest|most|least|number of|list)\b", q)
     entity = re.search(r"\b(orders?|customers?|employees?|staff|headcount|revenue|salar\w*)\b", q)
     if (analytic and entity) or re.search(r"\brevenue\b", q):
         return "sql"
