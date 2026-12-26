@@ -13,7 +13,9 @@ class LLM:
     def __init__(self):
         self.key = os.getenv("LLM_API_KEY") or os.getenv("GROQ_API_KEY")
         self.base = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
-        self.model = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+        # Groq shut down llama-3.3-70b-versatile on 16 Aug 2026; gpt-oss-120b is its recommended replacement.
+        self.model = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
+        self.last_error: str | None = None  # shown in the UI so a broken key or model is not silent
 
     @property
     def available(self) -> bool:
@@ -23,16 +25,21 @@ class LLM:
         """Returns None on any failure so callers can fall back to the rule based path."""
         if not self.available:
             return None
+        body = {"model": self.model, "temperature": 0,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        if "gpt-oss" in self.model:
+            body["reasoning_effort"] = "low"  # short internal reasoning keeps answers fast
         try:
-            res = requests.post(
-                f"{self.base}/chat/completions",
-                headers={"Authorization": f"Bearer {self.key}"},
-                json={"model": self.model, "temperature": 0,
-                      "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
-                timeout=30,
-            )
-            res.raise_for_status()
-            return res.json()["choices"][0]["message"]["content"].strip()
-        except (requests.RequestException, KeyError, ValueError) as exc:
-            log.warning("LLM call failed: %s", type(exc).__name__)
+            res = requests.post(f"{self.base}/chat/completions", headers={"Authorization": f"Bearer {self.key}"},
+                                json=body, timeout=30)
+            if res.status_code >= 400:
+                self.last_error = f"HTTP {res.status_code}: {res.text[:160]}"
+                log.warning("LLM call failed: %s", self.last_error)
+                return None
+            content = (res.json()["choices"][0]["message"].get("content") or "").strip()
+            self.last_error = None if content else "empty reply"
+            return content or None
+        except (requests.RequestException, KeyError, ValueError, IndexError) as exc:
+            self.last_error = type(exc).__name__
+            log.warning("LLM call failed: %s", self.last_error)
             return None
