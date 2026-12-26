@@ -49,6 +49,8 @@ with st.sidebar:
     st.caption(f"Vector store: {copilot.index.backend}, hybrid dense + BM25")
     st.caption(f"Embeddings: {copilot.index.embed_name}")
     st.caption(f"Answers: {copilot.llm.model if copilot.llm.available else 'extractive (no LLM key set)'}")
+    if copilot.llm.last_error:
+        st.warning(f"Last LLM call failed ({copilot.llm.last_error[:80]}). Falling back to extractive answers.")
 
 st.title("🏢 Enterprise Knowledge Copilot")
 st.caption("LangGraph agent · LlamaIndex ingestion · Qdrant · documents, spreadsheet, SQL and ticket API. "
