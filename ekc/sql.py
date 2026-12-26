@@ -26,6 +26,8 @@ def template_sql(question: str) -> str | None:
     dept = re.search(DEPT, q)
     city_name = city.group(1).title() if city else None
     status = re.search(r"\b(pending|cancelled|delivered)\b", q)
+    if re.search(r"\b(most|least|lowest)\b", q):
+        return None  # comparisons across groups need the LLM; a template would answer a different question
 
     if "salar" in q:
         where = f" WHERE lower(department)='{dept.group(1)}'" if dept else ""
@@ -74,7 +76,7 @@ class SQLTool:
         answer = self.llm.complete(
             "Write one SQLite SELECT statement for the question. Use only these tables and columns:\n"
             f"{self.schema(role)}\norders.status is delivered, pending or cancelled. Revenue counts delivered "
-            "orders only. If the schema cannot answer, reply NONE. Reply with SQL only.",
+            "orders only. Return at most 20 rows. If the schema cannot answer, reply NONE. Reply with SQL only.",
             question,
         )
         if answer is None:
